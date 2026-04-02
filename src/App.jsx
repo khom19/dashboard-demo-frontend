@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Chart from 'chart.js/auto';
 import './App.css'
+import { getDeviceProfile } from '../services/endpoints';
 
 const initialDevices = {
   A: [
@@ -19,6 +20,14 @@ const initialDevices = {
     { applicationID: "APP-023", battery_percent: 81, devEUI: "C1B2C3D4E5F60023", deviceName: "Tracker-C03", event_name: "heartbeat", gatewayTime: "2025-03-31T08:08:55Z", is_moving: false, message_type: "uplink", operating_mode: "normal", raw_payload: "ABCDEF0123456789AB", sos_active: false, temperature: 27.9 },
   ],
 };
+
+getDeviceProfile(true)
+    .then(data => {
+        console.log("data:", data);
+    })
+    .catch(err => {
+        console.error("error:", err);
+    });
 
 function App() {
   const [allDevices, setAllDevices] = useState(initialDevices);
