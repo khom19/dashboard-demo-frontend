@@ -66,7 +66,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text-1);display:fl
 .sos-banner.show{display:block;}
 @keyframes bannerBorder{to{border-color:var(--red);box-shadow:0 0 0 4px rgba(239,68,68,.08);}}
 .sos-banner-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-.sos-icon-wrap{font-size:x-large;}
 .sos-banner-title{font-size:14px;font-weight:700;color:var(--red);}
 .sos-banner-sub{font-size:12px;color:#f87171;}
 .sos-close-btn{margin-left:auto;background:none;border:1.5px solid #fca5a5;color:var(--red);padding:5px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .15s;}

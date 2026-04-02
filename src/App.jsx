@@ -141,7 +141,6 @@ function App() {
           {sosDev.length > 0 && !sosDismissed && (
             <div className="sos-banner show">
               <div className="sos-banner-head">
-                <div className="sos-icon-wrap">🚨</div>
                 <div>
                   <div className="sos-banner-title">SOS Alert — Immediate Response Required</div>
                   <div className="sos-banner-sub">{sosDev.length} device{sosDev.length !== 1 ? 's' : ''} need attention</div>
