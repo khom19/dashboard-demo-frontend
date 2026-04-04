@@ -1,37 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 import Chart from 'chart.js/auto';
 import './App.css'
-import { getDeviceProfile } from '../services/endpoints';
-
-const initialDevices = {
-  A: [
-    { applicationID: "APP-001", battery_percent: 87, devEUI: "A1B2C3D4E5F60001", deviceName: "Tracker-A01", event_name: "position_update", gatewayTime: "2025-03-31T08:14:22Z", is_moving: true, message_type: "uplink", operating_mode: "normal", raw_payload: "0A1B2C3D4E5F607080", sos_active: false, temperature: 28.4 },
-    { applicationID: "APP-002", battery_percent: 12, devEUI: "A1B2C3D4E5F60002", deviceName: "Tracker-A02", event_name: "sos_triggered", gatewayTime: "2025-03-31T08:16:05Z", is_moving: false, message_type: "uplink", operating_mode: "alert", raw_payload: "FF0102030405060708", sos_active: true, temperature: 31.1 },
-    { applicationID: "APP-003", battery_percent: 64, devEUI: "A1B2C3D4E5F60003", deviceName: "Tracker-A03", event_name: "heartbeat", gatewayTime: "2025-03-31T08:10:00Z", is_moving: false, message_type: "uplink", operating_mode: "sleep", raw_payload: "0102030405060708AB", sos_active: false, temperature: 26.7 },
-  ],
-  B: [
-    { applicationID: "APP-011", battery_percent: 93, devEUI: "B1B2C3D4E5F60011", deviceName: "Tracker-B01", event_name: "position_update", gatewayTime: "2025-03-31T08:13:40Z", is_moving: true, message_type: "uplink", operating_mode: "normal", raw_payload: "1A2B3C4D5E6F708090", sos_active: false, temperature: 29.0 },
-    { applicationID: "APP-012", battery_percent: 45, devEUI: "B1B2C3D4E5F60012", deviceName: "Tracker-B02", event_name: "sos_triggered", gatewayTime: "2025-03-31T08:15:22Z", is_moving: true, message_type: "uplink", operating_mode: "alert", raw_payload: "AABBCCDDEEFF001122", sos_active: true, temperature: 33.5 },
-    { applicationID: "APP-013", battery_percent: 76, devEUI: "B1B2C3D4E5F60013", deviceName: "Tracker-B03", event_name: "heartbeat", gatewayTime: "2025-03-31T08:09:11Z", is_moving: false, message_type: "downlink", operating_mode: "normal", raw_payload: "112233445566778899", sos_active: false, temperature: 27.2 },
-  ],
-  C: [
-    { applicationID: "APP-021", battery_percent: 55, devEUI: "C1B2C3D4E5F60021", deviceName: "Tracker-C01", event_name: "position_update", gatewayTime: "2025-03-31T08:17:00Z", is_moving: true, message_type: "uplink", operating_mode: "normal", raw_payload: "FFEEDDCCBBAA998877", sos_active: false, temperature: 30.8 },
-    { applicationID: "APP-022", battery_percent: 7, devEUI: "C1B2C3D4E5F60022", deviceName: "Tracker-C02", event_name: "low_battery", gatewayTime: "2025-03-31T08:11:33Z", is_moving: false, message_type: "uplink", operating_mode: "power_save", raw_payload: "99887766554433221100", sos_active: false, temperature: 25.3 },
-    { applicationID: "APP-023", battery_percent: 81, devEUI: "C1B2C3D4E5F60023", deviceName: "Tracker-C03", event_name: "heartbeat", gatewayTime: "2025-03-31T08:08:55Z", is_moving: false, message_type: "uplink", operating_mode: "normal", raw_payload: "ABCDEF0123456789AB", sos_active: false, temperature: 27.9 },
-  ],
-};
-
-getDeviceProfile(true)
-    .then(data => {
-        console.log("data:", data);
-    })
-    .catch(err => {
-        console.error("error:", err);
-    });
+import { getDeviceProfile, getDevicesInprofile, getLastTelemetry } from '../services/endpoints';
 
 function App() {
-  const [allDevices, setAllDevices] = useState(initialDevices);
-  const [currentSite, setCurrentSite] = useState('A');
+  const [allProfiles, setAllProfiles] = useState([]);
+  const [allDevices, setAllDevices] = useState({});
+  const [currentSite, setCurrentSite] = useState('');
   const [sosDismissed, setSosDismissed] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('th-TH', { hour12: false }));
   
@@ -41,6 +16,7 @@ function App() {
   const devs = allDevices[currentSite] || [];
   const sosDev = devs.filter(d => d.sos_active);
   const totalSos = Object.values(allDevices).flat().filter(d => d.sos_active).length;
+  const allMode = ['standby', 'motion tracking', 'permanent tracking', 'motion start/end tracking', 'activity tracking', 'off'];
 
   const battCls = p => p > 50 ? 'high' : p > 20 ? 'mid' : 'low';
   const battColor = p => p > 50 ? '#3b82f6' : p > 20 ? '#f59e0b' : '#ef4444';
@@ -55,25 +31,7 @@ function App() {
       setCurrentTime(new Date().toLocaleTimeString('th-TH', { hour12: false }));
     }, 1000);
 
-    const dataTimer = setInterval(() => {
-      setAllDevices(prev => {
-        const newDevices = { ...prev };
-        Object.keys(newDevices).forEach(key => {
-          newDevices[key] = newDevices[key].map(d => ({
-            ...d,
-            battery_percent: Math.max(1, d.battery_percent - Math.random() * 0.3),
-            temperature: d.temperature + (Math.random() - 0.5) * 0.2,
-            gatewayTime: new Date().toISOString()
-          }));
-        });
-        return newDevices;
-      });
-    }, 10000);
-
-    return () => {
-      clearInterval(clockTimer);
-      clearInterval(dataTimer);
-    };
+    return () => clearInterval(clockTimer);
   }, []);
 
   useEffect(() => {
@@ -106,6 +64,72 @@ function App() {
     setSosDismissed(false);
   };
 
+  useEffect(() => {
+      getDeviceProfile(true)
+          .then(data => {
+              setAllProfiles(data.filter(pData => pData.name !== 'default')); 
+          })
+          .catch(err => {
+              console.error("Error fetching profiles:", err);
+          });
+  }, []);
+
+  useEffect(() => {
+    if (!allProfiles || allProfiles.length === 0) return;
+
+    const fetchPromises = allProfiles.map((val) => {
+        return getDevicesInprofile(100, 0, val.name, val.id.id);
+    });
+
+    Promise.all(fetchPromises)
+      .then((results) => {
+        const profilePromises = allProfiles.map(async (profile, index) => {
+        const fetchedDevices = results[index].data || [];
+
+        const devicesWithTelemetry = await Promise.all(
+          fetchedDevices
+            .filter(tbDevice => !tbDevice.name.includes('Gateway'))
+            .map(async (tbDevice) => {
+            const lTData = await getLastTelemetry(
+              tbDevice.id.entityType,
+              tbDevice.id.id
+            );
+
+            return {
+              deviceName: tbDevice.name || "Unknown",
+              devEUI: lTData.devEUI?.[0]?.value ?? null,
+              sos_active: lTData.sos_active?.[0]?.value === 'true',
+              is_moving: lTData.is_moving?.[0]?.value === 'true',
+              operating_mode: lTData.operating_mode?.[0]?.value ?? null,
+              battery_percent: Number(lTData.battery_percent?.[0]?.value) || 0,
+              temperature: Number(lTData.temperature?.[0]?.value) || 0,
+              gatewayTime: lTData.gatewayTime?.[0]?.value
+                ? new Date(lTData.gatewayTime[0].value).toISOString()
+                : null,
+            };
+          })
+        );
+
+        return { profileName: profile.name, devices: devicesWithTelemetry };
+      });
+
+      return Promise.all(profilePromises);
+    })
+    .then((profileResults) => {
+      const newDevicesState = {};
+      profileResults.forEach(({ profileName, devices }) => {
+        newDevicesState[profileName] = devices;
+      });
+
+      setAllDevices(newDevicesState);
+
+      if (Object.keys(newDevicesState).length > 0) {
+        setCurrentSite(Object.keys(newDevicesState)[0]);
+      }
+    })
+    .catch((err) => console.error("Error fetching all devices:", err));
+  }, [allProfiles]);
+
   return (
     <div className="app-container">
       <aside className="sidebar">
@@ -124,7 +148,7 @@ function App() {
       <div className="main">
         <div className="topbar">
           <div>
-            <div className="topbar-title">Site {currentSite} — Overview</div>
+            <div className="topbar-title">{currentSite} — Overview</div>
             <div className="topbar-sub">{devs.length} device{devs.length !== 1 ? 's' : ''} online</div>
           </div>
           <button className={`sos-global-btn ${totalSos > 0 ? 'show' : ''}`}>SOS ACTIVE</button>
@@ -135,13 +159,13 @@ function App() {
         </div>
 
         <div className="site-tabs-bar">
-          {['A', 'B', 'C'].map(site => (
+          {Object.keys(allDevices).map(siteName => (
             <button 
-              key={site}
-              className={`site-tab ${currentSite === site ? 'active' : ''} ${allDevices[site].some(d => d.sos_active) ? 'tab-sos' : ''}`} 
-              onClick={() => switchSite(site)}
+              key={siteName}
+              className={`site-tab ${currentSite === siteName ? 'active' : ''} ${allDevices[siteName].some(d => d.sos_active) ? 'tab-sos' : ''}`} 
+              onClick={() => switchSite(siteName)}
             >
-              Site {site}<span className="site-count">{allDevices[site].length}</span>
+              {siteName} <span className="site-count">{allDevices[siteName].length}</span>
             </button>
           ))}
         </div>
@@ -193,7 +217,7 @@ function App() {
             <div className="chart-card">
               <div className="card-title">Battery Level</div>
               <div className="batt-mini-list">
-                {devs.map(d => (
+                {devs.sort((a, b) => a.deviceName.localeCompare(b.deviceName)).map(d => (
                   <div key={d.devEUI} className="batt-row">
                     <div className="batt-name">{d.deviceName}</div>
                     <div className="batt-bar-wrap">
@@ -213,7 +237,7 @@ function App() {
                 <thead>
                   <tr>
                     <th>Device</th>
-                    <th>EUI / App ID</th>
+                    <th>EUI</th>
                     <th>SOS</th>
                     <th>Status</th>
                     <th>Mode</th>
@@ -228,11 +252,11 @@ function App() {
                   ) : (
                     devs.map((d, i) => (
                       <tr key={d.devEUI}>
-                        <td>{d.deviceName}</td>
+                        <td style={{fontWeight: 'bold'}}>{d.deviceName}</td>
                         <td>{d.devEUI}<br/>{d.applicationID}</td>
                         <td><span className={`pill ${d.sos_active ? 'pill-sos' : 'pill-clear'}`}>{d.sos_active ? '⚠ ACTIVE' : '✔ CLEAR'}</span></td>
                         <td><span className={`pill ${d.is_moving ? 'pill-moving' : 'pill-static'}`}>{d.is_moving ? '▶ Moving' : '■ Static'}</span></td>
-                        <td>{d.operating_mode}</td>
+                        <td>{allMode[d.operating_mode]}</td>
                         <td>{Math.round(d.battery_percent)}%</td>
                         <td>{d.temperature.toFixed(1)}°C</td>
                         <td>{fmtTime(d.gatewayTime)}</td>
