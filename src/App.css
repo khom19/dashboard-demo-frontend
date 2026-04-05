@@ -104,9 +104,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text-1);display:fl
 .batt-bar-wrap{flex:1;height:8px;background:var(--bg);border-radius:50px;overflow:hidden;}
 .batt-bar{height:100%;border-radius:50px;transition:width .5s;}
 .batt-pct{font-family:var(--mono);font-size:11px;color:var(--text-2);width:34px;text-align:right;}
-.batt-high{background:linear-gradient(90deg,#34d399,#10b981);}
-.batt-mid{background:linear-gradient(90deg,#fbbf24,#f59e0b);}
-.batt-low{background:linear-gradient(90deg,#f87171,#ef4444);animation:lowPulse 1s ease-in-out infinite alternate;}
+.batt-high{background:#34d399;}
+.batt-mid{background:#fbbf24;}
+.batt-low{background:#f87171;}
 @keyframes lowPulse{to{opacity:.5;}}
 
 /* TABLE */
