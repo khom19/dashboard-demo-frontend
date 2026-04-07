@@ -6,7 +6,8 @@ export default function Banner({
     lostDev,
     lostDismissed,
     allLostDevices,
-    setLostDismissed
+    setLostDismissed,
+    currentSite
 }) {
     return(
         <>
