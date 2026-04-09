@@ -80,7 +80,7 @@ export default function Overview({
                           <td>{d.devEUI}<br />{d.applicationID}</td>
                           <td>
                             <span className={`pill ${d.sos_active ? 'pill-sos' : 'pill-clear'}`}>
-                              {d.sos_active ? '⚠ ACTIVE' : '✔ CLEAR'}
+                              {d.sos_active ? '\u26A0\uFE0E ACTIVE' : '\u2714\uFE0E CLEAR'}
                             </span>
                           </td>
                           <td>
@@ -92,10 +92,10 @@ export default function Overview({
                               : 'pill-static'}`}
                             >
                               {isOlderThanOneHour(d.gatewayTime) 
-                              ? '⚠ LOST'
+                              ? '\u26A0\uFE0E LOST'
                               : d.is_moving 
-                              ? '▶ Moving' 
-                              : '■ Static'}
+                              ? '\u25B6\uFE0E Moving' 
+                              : '\u25A0\uFE0E Static'}
                             </span>
                           </td>
                           <td>{allMode[d.operating_mode]}</td>

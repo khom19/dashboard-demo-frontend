@@ -47,10 +47,10 @@ export default function LostView({
                             <td>
                                 <span className={`pill ${isOlderThanOneHour(d.gatewayTime) ? 'pill-lost' : 'pill-clear'}`}>
                                 {isOlderThanOneHour(d.gatewayTime) 
-                                    ? '⚠ LOST'
+                                    ? '\u26A0\uFE0E LOST'
                                     : d.is_moving 
-                                    ? '▶ Moving' 
-                                    : '■ Static'
+                                    ? '\u25B6\uFE0E Moving' 
+                                    : '\u25A0\uFE0E Static'
                                 }
                                 </span>
                             </td>

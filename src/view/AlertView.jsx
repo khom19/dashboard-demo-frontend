@@ -43,7 +43,7 @@ export default function AlertsView({
                           <tr key={d.devEUI}>
                             <td style={{ fontWeight: 'bold' }}>{d.deviceName}</td>
                             <td>{d.devEUI}</td>
-                            <td><span className={`pill ${d.sos_active ? 'pill-sos' : 'pill-clear'}`}>{d.sos_active ? '⚠ ACTIVE' : '✔ CLEAR'}</span></td>
+                            <td><span className={`pill ${d.sos_active ? 'pill-sos' : 'pill-clear'}`}>{d.sos_active ? '\u26A0\uFE0E ACTIVE' : '\u2714\uFE0E CLEAR'}</span></td>
                             <td>{allMode[d.operating_mode]}</td>
                             <td>{Math.round(d.battery_percent)}%</td>
                             <td>{d.temperature.toFixed(1)}°C</td>
