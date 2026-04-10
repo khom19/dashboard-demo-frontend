@@ -98,7 +98,7 @@ export default function Overview({
                                   <button
                                     className="emp-history-btn"
                                     onClick={() => openHistory(d)}
-                                  >⏱</button>
+                                  >⏱︎</button>
                                 </div>
                               ) : (
                                 <div className="emp-cell">
@@ -106,7 +106,7 @@ export default function Overview({
                                   <button
                                     className="emp-history-btn"
                                     onClick={() => openHistory(d)}
-                                  >⏱</button>
+                                  >⏱︎</button>
                                 </div>
                               )}
                             </td>

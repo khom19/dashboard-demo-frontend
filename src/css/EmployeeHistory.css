@@ -1,4 +1,4 @@
-.emp-cell{display:flex;align-items:center;gap:8px;min-width:180px;}
+.emp-cell{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:180px;}
 .emp-cell-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex-shrink:0;}
 .emp-cell-info{flex:1;min-width:0;}
 .emp-cell-name{font-size:12px;font-weight:700;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

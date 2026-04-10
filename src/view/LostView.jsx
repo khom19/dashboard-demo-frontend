@@ -65,7 +65,7 @@ export default function LostView({
                                       <button
                                         className="emp-history-btn"
                                         onClick={() => setModalDevice(d)}
-                                      >⏱</button>
+                                      >⏱︎</button>
                                     </div>
                                   ) : (
                                     <div className="emp-cell">
@@ -73,7 +73,7 @@ export default function LostView({
                                       <button
                                         className="emp-history-btn"
                                         onClick={() => setModalDevice(d)}
-                                      >⏱</button>
+                                      >⏱︎</button>
                                     </div>
                                   )}
                                 </td>
