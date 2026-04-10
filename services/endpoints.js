@@ -6,6 +6,8 @@ export {
 };
 
 const BACKEND_URL = window.location.origin;
+//import.meta.env.VITE_BACKEND_URL
+//window.location.origin;
 
 const getDeviceProfile = async (activeOnly) => {
     try {

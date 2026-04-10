@@ -1,9 +1,15 @@
+import { useState } from 'react';
+import EmployeeHistoryModal from '../component/EmployeeHistory';
+
 export default function AlertsView({
     allSosDevices, 
     allMode, 
     fmtTime, 
-    scrollToDevice
+    scrollToDevice,
+    employeeMap
 }) {
+    const [modalDevice, setModalDevice] = useState(null);
+
     return (
         <div className="content">
             {allSosDevices.length === 0 ? (
@@ -30,6 +36,7 @@ export default function AlertsView({
                         <tr>
                           <th>Device</th>
                           <th>EUI</th>
+                          <th>Employee</th>
                           <th>SOS</th>
                           <th>Mode</th>
                           <th>Battery</th>
@@ -39,35 +46,73 @@ export default function AlertsView({
                         </tr>
                       </thead>
                       <tbody>
-                        {siteDevices.map((d) => (
-                          <tr key={d.devEUI}>
-                            <td style={{ fontWeight: 'bold' }}>{d.deviceName}</td>
-                            <td>{d.devEUI}</td>
-                            <td><span className={`pill ${d.sos_active ? 'pill-sos' : 'pill-clear'}`}>{d.sos_active ? '\u26A0\uFE0E ACTIVE' : '\u2714\uFE0E CLEAR'}</span></td>
-                            <td>{allMode[d.operating_mode]}</td>
-                            <td>{Math.round(d.battery_percent)}%</td>
-                            <td>{d.temperature.toFixed(1)}°C</td>
-                            <td>{fmtTime(d.gatewayTime)}</td>
-                            <td>
-                              <button
-                                onClick={() => scrollToDevice(d.devEUI, site)}
-                                style={{
-                                  background: 'var(--blue-soft)', color: 'var(--blue-1)',
-                                  border: 'none', borderRadius: 7, padding: '5px 12px',
-                                  fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                                  fontFamily: 'var(--font)', whiteSpace: 'nowrap'
-                                }}
-                              >
-                                View →
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
+                        {siteDevices.map((d) => {
+                          const rec = employeeMap?.[d.deviceName];
+                          return (
+                            <tr key={d.devEUI}>
+                              <td style={{ fontWeight: 'bold' }}>{d.deviceName}</td>
+                              <td>{d.devEUI}</td>
+                              <td>
+                                {rec?.current ? (
+                                  <div className="emp-cell">
+                                    <div className="emp-cell-avatar">{rec.current.name.charAt(0)}</div>
+                                    <div className="emp-cell-info">
+                                      <div className="emp-cell-name">{rec.current.name}</div>
+                                      <div className="emp-cell-id">{rec.current.empId} · {rec.current.dept}</div>
+                                    </div>
+                                    <button
+                                      className="emp-history-btn"
+                                      onClick={() => setModalDevice(d)}
+                                    >⏱</button>
+                                  </div>
+                                ) : (
+                                  <div className="emp-cell">
+                                    <span className="emp-none">Unassigned</span>
+                                    <button
+                                      className="emp-history-btn"
+                                      onClick={() => setModalDevice(d)}
+                                    >⏱</button>
+                                  </div>
+                                )}
+                              </td>
+                              <td>
+                                <span className={`pill ${d.sos_active ? 'pill-sos' : 'pill-clear'}`}>
+                                  {d.sos_active ? 'ACTIVE' : 'CLEAR'}
+                                </span>
+                              </td>
+                              <td>{allMode[d.operating_mode]}</td>
+                              <td>{Math.round(d.battery_percent)}%</td>
+                              <td>{d.temperature.toFixed(1)}°C</td>
+                              <td>{fmtTime(d.gatewayTime)}</td>
+                              <td>
+                                <button
+                                  onClick={() => scrollToDevice(d.devEUI, site)}
+                                  style={{
+                                    background: 'var(--blue-soft)', color: 'var(--blue-1)',
+                                    border: 'none', borderRadius: 7, padding: '5px 12px',
+                                    fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                                    fontFamily: 'var(--font)', whiteSpace: 'nowrap'
+                                  }}
+                                >
+                                  View →
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
                 </div>
               ))
+            )}
+
+            {modalDevice && (
+              <EmployeeHistoryModal
+                device={modalDevice}
+                record={employeeMap?.[modalDevice.deviceName]}
+                onClose={() => setModalDevice(null)}
+              />
             )}
         </div>
     );

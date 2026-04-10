@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import EmployeeHistoryModal from '../component/EmployeeHistory';
+
 export default function Overview({
     devs,
     sosDev,
@@ -5,8 +8,14 @@ export default function Overview({
     battCls,
     isOlderThanOneHour,
     allMode,
-    fmtTime
+    fmtTime,
+    employeeMap
 }) {
+    const [modalDevice, setModalDevice] = useState(null);
+
+    const openHistory = (d) => setModalDevice(d);
+    const closeModal = () => setModalDevice(null);
+
     return(
         <>
             <div className="stat-row">
@@ -59,6 +68,7 @@ export default function Overview({
                     <tr>
                       <th>Device</th>
                       <th>EUI</th>
+                      <th>Employee</th>
                       <th>SOS</th>
                       <th>Status</th>
                       <th>Mode</th>
@@ -69,46 +79,78 @@ export default function Overview({
                   </thead>
                   <tbody>
                     {devs.length === 0 ? (
-                      <tr><td colSpan="8" className="empty-state">No devices</td></tr>
+                      <tr><td colSpan="9" className="empty-state">No devices</td></tr>
                     ) : (
-                      devs.map((d) => (
-                        <tr
-                          key={d.devEUI}
-                          id={d.devEUI}
-                        >
-                          <td style={{ fontWeight: 'bold' }}>{d.deviceName}</td>
-                          <td>{d.devEUI}<br />{d.applicationID}</td>
-                          <td>
-                            <span className={`pill ${d.sos_active ? 'pill-sos' : 'pill-clear'}`}>
-                              {d.sos_active ? '\u26A0\uFE0E ACTIVE' : '\u2714\uFE0E CLEAR'}
-                            </span>
-                          </td>
-                          <td>
-                            <span className={`pill ${
-                              isOlderThanOneHour(d.gatewayTime) 
-                              ?  'pill-lost' 
-                              : d.is_moving 
-                              ? 'pill-moving'
-                              : 'pill-static'}`}
-                            >
-                              {isOlderThanOneHour(d.gatewayTime) 
-                              ? '\u26A0\uFE0E LOST'
-                              : d.is_moving 
-                              ? '\u25B6\uFE0E Moving' 
-                              : '\u25A0\uFE0E Static'}
-                            </span>
-                          </td>
-                          <td>{allMode[d.operating_mode]}</td>
-                          <td>{Math.round(d.battery_percent)}%</td>
-                          <td>{d.temperature.toFixed(1)}°C</td>
-                          <td>{fmtTime(d.gatewayTime)}</td>
-                        </tr>
-                      ))
+                      devs.map((d) => {
+                        const rec = employeeMap?.[d.deviceName];
+                        return (
+                          <tr key={d.devEUI} id={d.devEUI}>
+                            <td style={{ fontWeight: 'bold' }}>{d.deviceName}</td>
+                            <td>{d.devEUI}<br />{d.applicationID}</td>
+                            <td>
+                              {rec?.current ? (
+                                <div className="emp-cell">
+                                  <div className="emp-cell-avatar">{rec.current.name.charAt(0)}</div>
+                                  <div className="emp-cell-info">
+                                    <div className="emp-cell-name">{rec.current.name}</div>
+                                    <div className="emp-cell-id">{rec.current.empId} · {rec.current.dept}</div>
+                                  </div>
+                                  <button
+                                    className="emp-history-btn"
+                                    onClick={() => openHistory(d)}
+                                  >⏱</button>
+                                </div>
+                              ) : (
+                                <div className="emp-cell">
+                                  <span className="emp-none">Unassigned</span>
+                                  <button
+                                    className="emp-history-btn"
+                                    onClick={() => openHistory(d)}
+                                  >⏱</button>
+                                </div>
+                              )}
+                            </td>
+                            <td>
+                              <span className={`pill ${d.sos_active ? 'pill-sos' : 'pill-clear'}`}>
+                                {d.sos_active ? 'ACTIVE' : 'CLEAR'}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={`pill ${
+                                isOlderThanOneHour(d.gatewayTime) 
+                                ?  'pill-lost' 
+                                : d.is_moving 
+                                ? 'pill-moving'
+                                : 'pill-static'}`}
+                              >
+                                {isOlderThanOneHour(d.gatewayTime) 
+                                ? 'LOST'
+                                : d.is_moving 
+                                ? 'Moving' 
+                                : 'Static'}
+                              </span>
+                            </td>
+                            <td>{allMode[d.operating_mode]}</td>
+                            <td>{Math.round(d.battery_percent)}%</td>
+                            <td>{d.temperature.toFixed(1)}°C</td>
+                            <td>{fmtTime(d.gatewayTime)}</td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
               </div>
             </div>
+
+            {/* History Modal */}
+            {modalDevice && (
+              <EmployeeHistoryModal
+                device={modalDevice}
+                record={employeeMap?.[modalDevice.deviceName]}
+                onClose={closeModal}
+              />
+            )}
         </>
     );
 }

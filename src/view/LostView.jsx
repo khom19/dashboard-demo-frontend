@@ -1,10 +1,16 @@
+import { useState } from 'react';
+import EmployeeHistoryModal from '../component/EmployeeHistory';
+
 export default function LostView({
     allLostDevices,
     fmtTime,
     scrollToDevice,
     isOlderThanOneHour,
-    allMode
+    allMode,
+    employeeMap
 }) {
+    const [modalDevice, setModalDevice] = useState(null);
+
     return(
         <div className="content">
             {allLostDevices.length === 0 ? (
@@ -31,6 +37,7 @@ export default function LostView({
                         <tr>
                             <th>Device</th>
                             <th>EUI</th>
+                            <th>Employee</th>
                             <th>Status</th>
                             <th>Mode</th>
                             <th>Battery</th>
@@ -40,44 +47,79 @@ export default function LostView({
                         </tr>
                         </thead>
                         <tbody>
-                        {siteDevices.map((d) => (
+                        {siteDevices.map((d) => {
+                            const rec = employeeMap?.[d.deviceName];
+                            return (
                             <tr key={d.devEUI}>
-                            <td style={{ fontWeight: 'bold' }}>{d.deviceName}</td>
-                            <td>{d.devEUI}</td>
-                            <td>
-                                <span className={`pill ${isOlderThanOneHour(d.gatewayTime) ? 'pill-lost' : 'pill-clear'}`}>
-                                {isOlderThanOneHour(d.gatewayTime) 
-                                    ? '\u26A0\uFE0E LOST'
-                                    : d.is_moving 
-                                    ? '\u25B6\uFE0E Moving' 
-                                    : '\u25A0\uFE0E Static'
-                                }
-                                </span>
-                            </td>
-                            <td>{allMode[d.operating_mode]}</td>
-                            <td>{Math.round(d.battery_percent)}%</td>
-                            <td>{d.temperature.toFixed(1)}°C</td>
-                            <td>{fmtTime(d.gatewayTime)}</td>
-                            <td>
-                                <button
-                                onClick={() => scrollToDevice(d.devEUI, site)}
-                                style={{
-                                    background: 'var(--blue-soft)', color: 'var(--blue-1)',
-                                    border: 'none', borderRadius: 7, padding: '5px 12px',
-                                    fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                                    fontFamily: 'var(--font)', whiteSpace: 'nowrap'
-                                }}
-                                >
-                                View →
-                                </button>
-                            </td>
+                                <td style={{ fontWeight: 'bold' }}>{d.deviceName}</td>
+                                <td>{d.devEUI}</td>
+                                {/* Employee cell */}
+                                <td>
+                                  {rec?.current ? (
+                                    <div className="emp-cell">
+                                      <div className="emp-cell-avatar">{rec.current.name.charAt(0)}</div>
+                                      <div className="emp-cell-info">
+                                        <div className="emp-cell-name">{rec.current.name}</div>
+                                        <div className="emp-cell-id">{rec.current.empId} · {rec.current.dept}</div>
+                                      </div>
+                                      <button
+                                        className="emp-history-btn"
+                                        onClick={() => setModalDevice(d)}
+                                      >⏱</button>
+                                    </div>
+                                  ) : (
+                                    <div className="emp-cell">
+                                      <span className="emp-none">Unassigned</span>
+                                      <button
+                                        className="emp-history-btn"
+                                        onClick={() => setModalDevice(d)}
+                                      >⏱</button>
+                                    </div>
+                                  )}
+                                </td>
+                                <td>
+                                    <span className={`pill ${isOlderThanOneHour(d.gatewayTime) ? 'pill-lost' : 'pill-clear'}`}>
+                                    {isOlderThanOneHour(d.gatewayTime) 
+                                        ? 'LOST'
+                                        : d.is_moving 
+                                        ? 'Moving' 
+                                        : 'Static'
+                                    }
+                                    </span>
+                                </td>
+                                <td>{allMode[d.operating_mode]}</td>
+                                <td>{Math.round(d.battery_percent)}%</td>
+                                <td>{d.temperature.toFixed(1)}°C</td>
+                                <td>{fmtTime(d.gatewayTime)}</td>
+                                <td>
+                                    <button
+                                    onClick={() => scrollToDevice(d.devEUI, site)}
+                                    style={{
+                                        background: 'var(--blue-soft)', color: 'var(--blue-1)',
+                                        border: 'none', borderRadius: 7, padding: '5px 12px',
+                                        fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                                        fontFamily: 'var(--font)', whiteSpace: 'nowrap'
+                                    }}
+                                    >
+                                    View →
+                                    </button>
+                                </td>
                             </tr>
-                        ))}
+                            );
+                        })}
                         </tbody>
                     </table>
                     </div>
                 </div>
                 ))
+            )}
+
+            {modalDevice && (
+              <EmployeeHistoryModal
+                device={modalDevice}
+                record={employeeMap?.[modalDevice.deviceName]}
+                onClose={() => setModalDevice(null)}
+              />
             )}
         </div>
     );

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import Chart from 'chart.js/auto';
 import './App.css';
 import AlertsView from './view/AlertView';
@@ -7,6 +7,7 @@ import Overview from './view/Overview';
 import Banner from './component/Banner';
 import Sitebar from './component/Sitebar';
 import Topbar from './component/Topbar';
+import { buildEmployeeMap } from '../mockdata/mockEmployeeData';
 import { getDeviceProfile, getDevicesInprofile, getLastTelemetry } from '../services/endpoints';
 
 function App() {
@@ -48,6 +49,17 @@ function App() {
   const allSosDevices = Object.entries(allDevices).flatMap(([site, devices]) =>
     devices.filter(d => d.sos_active).map(d => ({ ...d, site }))
   );
+  const allLostDevices = Object.entries(allDevices).flatMap(([site, devices]) => 
+    devices.filter(d => isOlderThanOneHour(d.gatewayTime)).map(d => ({ ...d, site}))
+  );
+  const allDeviceNames = useMemo(() => {
+    return Object.values(allDevices).flat().map(d => d.deviceName);
+  }, [allDevices]);
+ 
+  const employeeMap = useMemo(() => {
+    if (allDeviceNames.length === 0) return {};
+    return buildEmployeeMap(allDeviceNames);
+  }, [allDeviceNames]);
 
   const battCls = p => p > 50 ? 'high' : p > 20 ? 'mid' : 'low';
   const battColor = p => p > 50 ? '#3b82f6' : p > 20 ? '#f59e0b' : '#ef4444';
@@ -56,10 +68,6 @@ function App() {
       return new Date(iso).toLocaleString('th-TH', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     } catch { return iso; }
   };
-
-  const allLostDevices = Object.entries(allDevices).flatMap(([site, devices]) => 
-    devices.filter(d => isOlderThanOneHour(d.gatewayTime)).map(d => ({ ...d, site}))
-  );
 
   const scrollToDevice = (devEUI, site) => {
     setShowAlerts(false);
@@ -258,14 +266,16 @@ function App() {
             fmtTime={fmtTime}
             scrollToDevice={scrollToDevice}
             isOlderThanOneHour={isOlderThanOneHour}
-            allMode={allMode} 
+            allMode={allMode}
+            employeeMap={employeeMap}
           />
         ) : showAlerts ? (
           <AlertsView 
             allSosDevices={allSosDevices} 
             allMode={allMode} 
             fmtTime={fmtTime} 
-            scrollToDevice={scrollToDevice} 
+            scrollToDevice={scrollToDevice}
+            employeeMap={employeeMap}
           />
         ) : (
           <div className="content">
@@ -288,6 +298,7 @@ function App() {
               isOlderThanOneHour={isOlderThanOneHour}
               allMode={allMode}
               fmtTime={fmtTime}
+              employeeMap={employeeMap}
             />
           </div>
         )}
