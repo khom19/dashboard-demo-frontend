@@ -19,9 +19,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text-1);display:fl
 .nav-item.active{background:var(--blue-soft);color:var(--blue-1);font-weight:700;}
 .nav-item.active svg{opacity:1;}
 .nav-badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;background:var(--blue-1);color:#fff;border-radius:50px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
-.nav-badge.red{background:var(--red);animation:badgePulse .8s ease-in-out infinite alternate;}
-.nav-badge.amber{background:var(--amber);animation:badgePulse .8s ease-in-out infinite alternate;}
-@keyframes badgePulse{to{box-shadow:0 0 0 2px rgba(239,68,68,.2);}}
+.nav-badge.red{background:var(--red);}
+.nav-badge.amber{background:var(--amber);}
 .sidebar-footer{margin-top:auto;padding:16px 20px 0;border-top:1px solid var(--border);}
 .user-row{display:flex;align-items:center;gap:10px;}
 .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
