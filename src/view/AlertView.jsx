@@ -6,7 +6,9 @@ export default function AlertsView({
     allMode, 
     fmtTime, 
     scrollToDevice,
-    employeeMap
+    employeeMap,
+    onClearSos,
+    onClearAllSos
 }) {
     const [modalDevice, setModalDevice] = useState(null);
 
@@ -27,8 +29,15 @@ export default function AlertsView({
               ).map(([site, siteDevices]) => (
                 <div key={site} className="table-card">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 20px 10px' }}>
-                    <div className="card-title" style={{ padding: 0 }}>{site}</div>
-                    <span className="nav-badge red" style={{ position: 'static' }}>{siteDevices.length}</span>
+                    <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 0}}>
+                      {site}<span className="nav-badge red">{siteDevices.length}</span>
+                    </div>
+                    <button
+                      className='c-all-btn'
+                      onClick={() => onClearAllSos(site)}
+                    >
+                      Clear All
+                    </button>
                   </div>
                   <div className="table-wrap">
                     <table>
@@ -84,15 +93,16 @@ export default function AlertsView({
                               <td>{Math.round(d.battery_percent)}%</td>
                               <td>{d.temperature.toFixed(1)}°C</td>
                               <td>{fmtTime(d.gatewayTime)}</td>
-                              <td>
+                              <td className='cv-cover'>
+                                <button 
+                                  className='c-btn' 
+                                  onClick={() => onClearSos(d.devEUI, site)}
+                                >
+                                  Clear
+                                </button>
                                 <button
+                                  className='v-btn'
                                   onClick={() => scrollToDevice(d.devEUI, site)}
-                                  style={{
-                                    background: 'var(--blue-soft)', color: 'var(--blue-1)',
-                                    border: 'none', borderRadius: 7, padding: '5px 12px',
-                                    fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                                    fontFamily: 'var(--font)', whiteSpace: 'nowrap'
-                                  }}
                                 >
                                   View →
                                 </button>

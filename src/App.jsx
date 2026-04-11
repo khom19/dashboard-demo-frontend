@@ -86,6 +86,44 @@ function App() {
     }
   };
 
+  const onClearAllSos = (site) => {
+    const newSiteDevices = allDevices[site]?.map(d => 
+      d.sos_active === true ? {...d, sos_active: false} : d
+    );
+    setAllDevices(s => ({
+      ...s,
+      [site]: newSiteDevices
+    }));
+  };
+  const onClearAllLost = (site) => {
+    const newSiteDevices = allDevices[site]?.map(d => 
+      isOlderThanOneHour(d.gatewayTime) ? {...d, gatewayTime: new Date().toISOString()} : d
+    );
+    setAllDevices(s => ({
+      ...s,
+      [site]: newSiteDevices
+    }));
+  };
+
+  const onClearSos = (devEUI, site) => {
+    const newSiteDevices = allDevices[site]?.map(d => 
+      d.devEUI === devEUI ? { ...d, sos_active: false } : d
+    );
+    setAllDevices(s => ({
+      ...s,
+      [site]: newSiteDevices
+    }));
+  };
+  const onClearLost = (devEUI, site) => {
+    const newSiteDevices = allDevices[site]?.map(d => 
+      d.devEUI === devEUI ? { ...d, gatewayTime: new Date().toISOString() } : d
+    );
+    setAllDevices(s => ({
+      ...s,
+      [site]: newSiteDevices
+    }));
+  };
+
   useEffect(() => {
     if (pendingScrollRef.current) {
       const id = pendingScrollRef.current;
@@ -268,6 +306,8 @@ function App() {
             isOlderThanOneHour={isOlderThanOneHour}
             allMode={allMode}
             employeeMap={employeeMap}
+            onClearLost={onClearLost}
+            onClearAllLost={onClearAllLost}
           />
         ) : showAlerts ? (
           <AlertsView 
@@ -276,6 +316,8 @@ function App() {
             fmtTime={fmtTime} 
             scrollToDevice={scrollToDevice}
             employeeMap={employeeMap}
+            onClearSos={onClearSos}
+            onClearAllSos={onClearAllSos}
           />
         ) : (
           <div className="content">
