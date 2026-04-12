@@ -5,7 +5,7 @@ export {
     getLastTelemetry //parameters: entityType,entityId,keys,useStrictDataTypes
 };
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+const BACKEND_URL = window.location.origin;
 //import.meta.env.VITE_BACKEND_URL
 //window.location.origin;
 

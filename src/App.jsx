@@ -14,11 +14,11 @@ function App() {
   const [allProfiles, setAllProfiles] = useState([]);
   const [allDevices, setAllDevices] = useState({});
   const [currentSite, setCurrentSite] = useState('');
-  const [sosDismissed, setSosDismissed] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('th-TH', { hour12: false }));
   const [showAlerts, setShowAlerts] = useState(false);
   const [showLost, setShowLost] = useState(false);
-  const [lostDismissed, setLostDismissed] = useState(false);
+  const [sosDismissed, setSosDismissed] = useState(new Set());
+  const [lostDismissed, setLostDismissed] = useState(new Set());
   const pendingScrollRef = useRef(null);
   
   const chartRef = useRef(null);
@@ -40,8 +40,8 @@ function App() {
   };
 
   const devs = allDevices[currentSite] || [];
-  const sosDev = devs.filter(d => d.sos_active);
-  const lostDev = devs.filter(d => isOlderThanOneHour(d.gatewayTime));
+  const sosDev = devs.filter(d => d.sos_active && !sosDismissed.has(d.devEUI));
+  const lostDev = devs.filter(d => isOlderThanOneHour(d.gatewayTime) && !lostDismissed.has(d.devEUI));
   const totalSos = Object.values(allDevices).flat().filter(d => d.sos_active).length;
   const totalLost = Object.values(allDevices).flat().filter(d => isOlderThanOneHour(d.gatewayTime)).length;
   const allMode = ['standby', 'motion tracking', 'permanent tracking', 'motion start/end tracking', 'activity tracking', 'off'];
@@ -75,11 +75,7 @@ function App() {
     if (site !== currentSite) {
       pendingScrollRef.current = devEUI;
       setCurrentSite(site);
-      setSosDismissed(false);
-      setLostDismissed(false);
     } else {
-      setSosDismissed(false);
-      setLostDismissed(false);
       setTimeout(() => {
         document.getElementById(devEUI)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 50);
@@ -95,16 +91,6 @@ function App() {
       [site]: newSiteDevices
     }));
   };
-  const onClearAllLost = (site) => {
-    const newSiteDevices = allDevices[site]?.map(d => 
-      isOlderThanOneHour(d.gatewayTime) ? {...d, gatewayTime: new Date().toISOString()} : d
-    );
-    setAllDevices(s => ({
-      ...s,
-      [site]: newSiteDevices
-    }));
-  };
-
   const onClearSos = (devEUI, site) => {
     const newSiteDevices = allDevices[site]?.map(d => 
       d.devEUI === devEUI ? { ...d, sos_active: false } : d
@@ -114,14 +100,24 @@ function App() {
       [site]: newSiteDevices
     }));
   };
-  const onClearLost = (devEUI, site) => {
-    const newSiteDevices = allDevices[site]?.map(d => 
-      d.devEUI === devEUI ? { ...d, gatewayTime: new Date().toISOString() } : d
-    );
-    setAllDevices(s => ({
-      ...s,
-      [site]: newSiteDevices
-    }));
+
+  const onDismissedSos = (site) => {
+    setSosDismissed(p => {
+      const next = new Set(p);
+      allDevices[site]
+        .filter(d => d.sos_active)
+        .forEach(d => next.add(d.devEUI));
+      return next;
+    });
+  };
+  const onDismissedLost = (site) => {
+    setLostDismissed(p => {
+      const next = new Set(p);
+      allDevices[site]
+        .filter(d => isOlderThanOneHour(d.gatewayTime))
+        .forEach(d => next.add(d.devEUI));
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -200,8 +196,6 @@ function App() {
 
   const switchSite = (site) => {
     setCurrentSite(site);
-    setSosDismissed(false);
-    setLostDismissed(false);
     setShowAlerts(false);
   };
 
@@ -306,8 +300,6 @@ function App() {
             isOlderThanOneHour={isOlderThanOneHour}
             allMode={allMode}
             employeeMap={employeeMap}
-            onClearLost={onClearLost}
-            onClearAllLost={onClearAllLost}
           />
         ) : showAlerts ? (
           <AlertsView 
@@ -323,14 +315,12 @@ function App() {
           <div className="content">
             <Banner
               sosDev={sosDev}
-              sosDismissed={sosDismissed}
-              setSosDismissed={setSosDismissed}
+              onDismissedSos={onDismissedSos}
               scrollToDevice={scrollToDevice}
               lostDev={lostDev}
-              lostDismissed={lostDismissed}
-              allLostDevices={allLostDevices}
-              setLostDismissed={setLostDismissed}
+              onDismissedLost={onDismissedLost}
               currentSite={currentSite}
+              employeeMap={employeeMap}
             />            
             <Overview
               devs={devs}
