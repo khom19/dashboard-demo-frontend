@@ -50,7 +50,7 @@ export default function AlertsView({
                           <th>Mode</th>
                           <th>Battery</th>
                           <th>Temp</th>
-                          <th>Gateway Time</th>
+                          <th>Last Seen</th>
                           <th></th>
                         </tr>
                       </thead>

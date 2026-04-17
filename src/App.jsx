@@ -8,7 +8,7 @@ import Banner from './component/Banner';
 import Sitebar from './component/Sitebar';
 import Topbar from './component/Topbar';
 import { buildEmployeeMap } from '../mockdata/mockEmployeeData';
-import { getDeviceProfile, getDevicesInprofile, getLastTelemetry } from '../services/endpoints';
+import { getDeviceProfile, getDevicesInprofile, getLastTelemetry, subscribeToDeviceUpdates } from '../services/endpoints';
 
 function App() {
   const [allProfiles, setAllProfiles] = useState([]);
@@ -266,6 +266,36 @@ function App() {
     })
     .catch((err) => console.error("Error fetching all devices:", err));
   }, [allProfiles]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToDeviceUpdates((data) => {
+      setAllDevices(p => {
+        const newAllDevices = { ...p };
+        for (const site in newAllDevices){
+          newAllDevices[site] = newAllDevices[site].map((d) => {
+            if (d.devEUI === data.telemetry?.devEUI?.[0]?.[1]){
+              return {
+                ...d,
+                battery_percent: Number(data.telemetry.battery_percent?.[0]?.[1]),
+                temperature: Number(data.telemetry.temperature?.[0]?.[1]),
+                is_moving: data.telemetry.is_moving?.[0]?.[1] === 'true',
+                sos_active: data.telemetry.sos_active?.[0]?.[1] === 'true',
+                operating_mode: data.telemetry.operating_mode?.[0]?.[1],
+                gatewayTime: new Date(data.telemetry.gatewayTime?.[0]?.[1]).toISOString(),
+                deviceName: data.telemetry.deviceName?.[0]?.[1]
+              };
+            }
+            return d;
+          });
+        }
+        return newAllDevices;
+      });
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   return (
     <div className="app-container">

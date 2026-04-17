@@ -1,20 +1,37 @@
+import { io } from "socket.io-client";
+
 //All functions
 export {
     getDeviceProfile, //parameter: activeOnly 
     getDevicesInprofile, //parameters: pageSize,page,type,deviceProfileId,active,textSearch,sortProperty,sortOrder
-    getLastTelemetry //parameters: entityType,entityId,keys,useStrictDataTypes
+    getLastTelemetry, //parameters: entityType,entityId,keys,useStrictDataTypes
+    subscribeToDeviceUpdates
 };
 
 const BACKEND_URL = window.location.origin;
 //import.meta.env.VITE_BACKEND_URL
 //window.location.origin;
 
+const socket = io(BACKEND_URL);
+
+const subscribeToDeviceUpdates = (callback) => {
+    socket.on("device-update", (data) => {
+        callback(data);
+        // data.device -> device name
+        // data.telemetry -> device telemetry
+    });
+
+    return () => {
+        socket.off("device-update");
+    };
+};
+
 const getDeviceProfile = async (activeOnly) => {
     try {
         const response = await fetch(`${BACKEND_URL}/api/devices-profiles?activeOnly=${activeOnly}`);
         
         if (!response.ok) throw new Error("Network response was not ok");
-        
+
         return await response.json();
     } catch (error) {
         console.error("Error fetching from my backend:", error);
