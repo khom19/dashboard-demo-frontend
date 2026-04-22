@@ -22,6 +22,8 @@ const employees = [
   { name: 'พิมพา สุวรรณ',   empId: 'EMP020', dept: 'Warehouse' }
 ];
 
+let dNum = 1;
+
 // Seeded pseudo-random so data is stable per device name
 function seededRandom(seed) {
   let s = seed;
@@ -44,7 +46,9 @@ function fmtDate(y, m, d) {
 // Generate mock assignment data for a device
 export function getEmployeeRecord(deviceName) {
   const rng = seededRandom(hashStr(deviceName));
-  const unassigned = Math.random() < 0.15; // 15% chance unassigned
+  const unassigned = dNum % 6 == 0; // unassigned if dNum mod 6 equal to 0
+  console.log(dNum);
+  dNum += 1;
 
   // Build history (2–4 past assignments)
   const historyCount = Math.floor(rng() * 3) + 2;
@@ -89,6 +93,7 @@ export function getEmployeeRecord(deviceName) {
 // Build a full map for a list of device names
 export function buildEmployeeMap(deviceNames) {
   const map = {};
+  dNum = 1;
   deviceNames.forEach(name => {
     map[name] = getEmployeeRecord(name);
   });
