@@ -47,7 +47,6 @@ function fmtDate(y, m, d) {
 export function getEmployeeRecord(deviceName) {
   const rng = seededRandom(hashStr(deviceName));
   const unassigned = dNum % 6 == 0; // unassigned if dNum mod 6 equal to 0
-  console.log(dNum);
   dNum += 1;
 
   // Build history (2–4 past assignments)
