@@ -269,6 +269,10 @@ function App() {
 
   useEffect(() => {
     const unsubscribe = subscribeToDeviceUpdates((data) => {
+
+      if (data.telemetry.sos_active?.[0]?.[1] === 'true') setSosDismissed(new Set());
+      if (isOlderThanOneHour(new Date(data.telemetry.gatewayTime?.[0]?.[1]).toISOString())) setLostDismissed(new Set());
+
       setAllDevices(p => {
         const newAllDevices = { ...p };
         for (const site in newAllDevices){
