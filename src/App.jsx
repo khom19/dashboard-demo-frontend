@@ -230,12 +230,12 @@ function App() {
               tbDevice.id.id
             );
 
-            const mockSOS = ['true', 'false'];
+            //const mockSOS = ['true', 'false'];
             
             return {
               deviceName: tbDevice.name || "Unknown",
               devEUI: lTData.devEUI?.[0]?.value ?? null,
-              sos_active: mockSOS[Math.random() > 0.15 ? 1 : 0] === 'true',
+              sos_active: lTData.sos_active === 'true',
               is_moving: lTData.is_moving?.[0]?.value === 'true',
               operating_mode: lTData.operating_mode?.[0]?.value ?? null,
               battery_percent: Number(lTData.battery_percent?.[0]?.value) || 0,
