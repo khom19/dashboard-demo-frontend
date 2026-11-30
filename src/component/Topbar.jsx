@@ -17,7 +17,7 @@ export default function Topbar({
             <div className="topbar">
                 <div>
                     <div className="topbar-title">
-                        {showLost ? 'Lost Devices' : showAlerts ? 'All Alerts' : `${currentSite} — Overview`}
+                        {showLost ? 'Lost Devices' : showAlerts ? 'All Alerts' : `${currentSite}`}
                     </div>
                     <div className="topbar-sub">
                         {showLost
