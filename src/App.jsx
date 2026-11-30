@@ -202,7 +202,7 @@ function App() {
   useEffect(() => {
     getDeviceProfile(true)
       .then(data => {
-          setAllProfiles(data.filter(pData => pData.name !== 'default')); 
+          setAllProfiles(data.filter(pData => pData.name !== 'default' && pData.name !== 'WisGate Edge Pro')); 
       })
       .catch(err => {
           console.error("Error fetching profiles:", err);
