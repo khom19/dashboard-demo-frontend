@@ -37,5 +37,5 @@ jobs:
         with:
           eslint: true
           prettier: true
-          eslint_extensions: js, jsx
+          eslint_extensions: js,jsx
           continue_on_error: false
