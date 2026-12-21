@@ -7,7 +7,7 @@ import Overview from "./view/Overview";
 import Banner from "./component/Banner";
 import Sitebar from "./component/Sitebar";
 import Topbar from "./component/Topbar";
-import { buildEmployeeMap } from "../mockdata/mockEmployeeData";
+import { buildEmployeeMap } from "../mockdata/mockEmployeeData.js";
 import {
   getDeviceProfile,
   getDevicesInprofile,
