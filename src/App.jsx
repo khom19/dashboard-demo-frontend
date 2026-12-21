@@ -52,7 +52,10 @@ function App() {
     }
   };
 
-  const devs = useMemo(() => allDevices[currentSite] || [], [allDevices, currentSite])
+  const devs = useMemo(
+    () => allDevices[currentSite] || [],
+    [allDevices, currentSite],
+  );
   const sosDev = devs.filter(
     (d) => d.sos_active && !sosDismissed.has(d.devEUI),
   );
