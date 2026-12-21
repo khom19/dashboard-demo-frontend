@@ -1,4 +1,4 @@
-name: CI
+name: Frontend CI
 
 on:
   push:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Run linters
+    name: Run linters and build docker image
     runs-on: ubuntu-latest
 
     steps:
@@ -39,3 +39,6 @@ jobs:
           prettier: true
           eslint_extensions: js,jsx
           continue_on_error: false
+
+      - name: Build the Docker image
+        run: docker build . --file Dockerfile --tag dashboard-demo-front:${{ github.sha }}
